@@ -1,0 +1,302 @@
+/* ==========================================================
+   06 会动的半分钟 —— 用照片剪的竖屏短片
+   ========================================================== */
+.short{padding:clamp(70px,9vw,120px) var(--pad)}
+
+.player{display:flex;justify-content:center}
+
+.stage{
+  position:relative;
+  width:min(408px, 86vw, calc(74vh * 0.5625));
+  aspect-ratio:9 / 16;
+  border-radius:18px;
+  overflow:hidden;
+  background:#04090d;
+  isolation:isolate;
+  box-shadow:
+    0 44px 90px -34px rgba(0,0,0,.95),
+    0 0 0 1px rgba(248,242,231,.09);
+  cursor:pointer;
+}
+.stage.playing{cursor:default}
+
+.scene-end{
+  background:
+    radial-gradient(120% 78% at 50% 28%, rgba(242,180,107,.16), transparent 62%),
+    radial-gradient(100% 60% at 50% 100%, rgba(20,70,92,.55), transparent 72%),
+    #050d12;
+}
+.scene-end::after{
+  content:"";
+  position:absolute;inset:5.5%;
+  border:1px solid rgba(248,242,231,.13);
+  pointer-events:none;
+}
+.scene-end::before{opacity:0}
+.scene-end .cap{
+  top:50%;bottom:auto;
+  transform:translateY(-42%);
+}
+.scene-end .cap .mark{
+  display:block;
+  font-size:clamp(30px, 5.6vh, 48px);
+  margin-bottom:.42em;
+}
+.scene-end .cap .mark::after{
+  content:"";
+  display:block;
+  width:44px;height:1px;
+  margin-top:.5em;
+  background:rgba(242,180,107,.6);
+}
+.scene-end .cap .sub{margin-bottom:.85em}
+.scene-end .cap .lead{color:var(--sand);font-size:clamp(16px, 2.3vh, 21px)}
+
+/* —— 画面 —— */
+.scenes{position:absolute;inset:0;z-index:1}
+
+.scene{
+  position:absolute;inset:0;
+  opacity:0;z-index:1;
+  overflow:hidden;
+  background:#050d12;
+}
+.scene.on{opacity:1;z-index:3}
+.scene.out{opacity:1;z-index:2}
+.stage:not(.playing):not(.ended) .scene:first-child{opacity:1}
+
+.scene img{
+  width:100%;height:100%;
+  object-fit:cover;
+  will-change:transform;
+}
+.scene::before{
+  content:"";
+  position:absolute;left:0;right:0;bottom:0;height:48%;
+  z-index:3;
+  pointer-events:none;
+  background:linear-gradient(180deg,rgba(3,8,12,0),rgba(3,8,12,.52) 46%,rgba(3,8,12,.9) 100%);
+}
+.scene.kb.on img{animation:kenburns var(--kbdur,4s) linear both}
+.scene.kb.on.kb-out img{animation-name:kenburns-out}
+@keyframes kenburns{
+  from{transform:scale(1.02)}
+  to{transform:scale(var(--kbscale,1.14))}
+}
+@keyframes kenburns-out{
+  from{transform:scale(var(--kbscale,1.14))}
+  to{transform:scale(1.02)}
+}
+.scene.is-dim::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(4,10,15,.38),rgba(4,10,15,.14) 45%,rgba(4,10,15,.62));
+}
+
+/* 转场：硬切 + 滑入 + 冲进 */
+.scene.on.trans-slide{animation:sceneSlide .55s var(--ease) both}
+@keyframes sceneSlide{
+  from{opacity:1;transform:translateX(9%) scale(1.04)}
+  to{opacity:1;transform:none}
+}
+.scene.on.trans-zoom{animation:sceneZoom .62s var(--ease) both}
+@keyframes sceneZoom{
+  from{opacity:.2;transform:scale(1.42);filter:blur(7px)}
+  60%{opacity:1}
+  to{opacity:1;transform:none;filter:blur(0)}
+}
+.scene.on.trans-fade{animation:sceneFade .85s ease both}
+@keyframes sceneFade{
+  from{opacity:0;transform:scale(1.04)}
+  to{opacity:1;transform:none}
+}
+
+/* —— 字幕 —— */
+.cap{
+  position:absolute;
+  left:8.5%;right:8.5%;bottom:13%;
+  z-index:4;
+  font-family:var(--serif);
+  color:var(--cream);
+  text-shadow:0 2px 18px rgba(0,0,0,.7),0 1px 3px rgba(0,0,0,.55);
+}
+.cap p{
+  margin:0 0 .38em;
+  opacity:0;
+  font-size:clamp(16px, 2.45vh, 23px);
+  line-height:1.72;
+  letter-spacing:.06em;
+}
+.cap p:last-child{margin-bottom:0}
+.cap .title{
+  font-size:clamp(32px, 6.5vh, 58px);
+  line-height:1.2;
+  letter-spacing:.1em;
+  font-weight:600;
+}
+.cap .sub{
+  font-family:var(--mono);
+  font-size:clamp(11px, 1.7vh, 14px);
+  letter-spacing:.3em;
+  color:var(--sand);
+}
+.cap .lead{
+  font-size:clamp(15px, 2.2vh, 20px);
+  color:var(--cream);
+}
+.cap .mark{
+  font-family:var(--hand);
+  color:var(--sun);
+  font-size:clamp(18px, 2.9vh, 27px);
+}
+.scene.on .cap p{animation:capUp .95s var(--ease) both}
+@keyframes capUp{
+  from{opacity:0;transform:translateY(16px)}
+  to{opacity:1;transform:none}
+}
+
+/* —— 质感层 —— */
+.fx-grain{
+  position:absolute;inset:-20%;z-index:5;
+  pointer-events:none;
+  opacity:.11;
+  mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grainShift 6s steps(6) infinite;
+}
+@keyframes grainShift{
+  0%{transform:translate(0,0)}
+  20%{transform:translate(-2%,1%)}
+  40%{transform:translate(1%,-2%)}
+  60%{transform:translate(-1%,-1%)}
+  80%{transform:translate(2%,1%)}
+  100%{transform:translate(0,0)}
+}
+.fx-vignette{
+  position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 45%, transparent 52%, rgba(0,0,0,.55) 100%);
+}
+
+/* —— 转场遮罩 —— */
+.fx-flash{
+  position:absolute;inset:0;z-index:7;
+  background:#fff;opacity:0;pointer-events:none;
+}
+.fx-flash.go{animation:flashHit .42s ease-out both}
+@keyframes flashHit{
+  0%{opacity:.92}
+  100%{opacity:0}
+}
+.fx-wipe{
+  position:absolute;inset:0;z-index:8;
+  pointer-events:none;
+  background:linear-gradient(100deg,#f2b46b,#e9d6b8 55%,#f6e6cd);
+  transform:translateX(-102%);
+}
+.fx-wipe.go{animation:wipeSweep .62s var(--ease) both}
+@keyframes wipeSweep{
+  0%{transform:translateX(-102%)}
+  42%{transform:translateX(0)}
+  100%{transform:translateX(102%)}
+}
+
+/* —— 界面 —— */
+/* 未播放时：压一层暗，让播放键跳出来 */
+.stage:not(.playing):not(.ended)::before{
+  content:"";
+  position:absolute;inset:0;z-index:9;
+  pointer-events:none;
+  background:rgba(4,10,15,.32);
+}
+
+.short-date{
+  position:absolute;top:16px;left:18px;z-index:10;
+  font-family:var(--mono);font-size:10px;letter-spacing:.26em;
+  color:rgba(248,242,231,.72);
+  text-shadow:0 1px 8px rgba(0,0,0,.8);
+}
+.short-bar{
+  position:absolute;left:0;right:0;bottom:0;height:2px;z-index:11;
+  background:rgba(248,242,231,.14);
+}
+.short-bar i{
+  display:block;height:100%;width:100%;
+  background:linear-gradient(90deg,var(--sun),var(--rust));
+  transform:scaleX(0);transform-origin:0 50%;
+}
+.short-sound{
+  position:absolute;top:12px;right:12px;z-index:12;
+  width:34px;height:34px;border-radius:50%;
+  display:grid;place-items:center;
+  border:1px solid rgba(248,242,231,.22);
+  background:rgba(4,10,15,.45);
+  color:var(--cream);font-size:13px;
+  backdrop-filter:blur(6px);
+  transition:border-color .3s,color .3s,opacity .3s;
+}
+.short-sound:hover{border-color:var(--sun);color:var(--sun)}
+.short-sound[aria-pressed="false"]{color:rgba(248,242,231,.35);text-decoration:line-through}
+
+.short-play{
+  position:absolute;left:50%;top:50%;z-index:12;
+  transform:translate(-50%,-50%);
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  color:var(--cream);
+  transition:opacity .3s,transform .3s;
+}
+.short-play .sp-icon{
+  width:66px;height:66px;border-radius:50%;
+  display:grid;place-items:center;
+  padding-left:4px;
+  font-size:19px;
+  border:1px solid rgba(248,242,231,.4);
+  background:rgba(4,10,15,.35);
+  backdrop-filter:blur(6px);
+  transition:background .3s,border-color .3s,transform .3s;
+}
+.short-play .sp-label{
+  padding:5px 13px;
+  border-radius:999px;
+  border:1px solid rgba(248,242,231,.2);
+  background:rgba(4,10,15,.55);
+  backdrop-filter:blur(4px);
+  font-size:11px;letter-spacing:.3em;
+  color:rgba(248,242,231,.85);
+}
+.stage:hover .short-play .sp-icon{
+  background:var(--sun);border-color:var(--sun);color:#1a1207;transform:scale(1.05);
+}
+.stage.playing .short-play,
+.stage.ended .short-play{opacity:0;pointer-events:none}
+
+.short-again{
+  position:absolute;left:50%;bottom:26px;z-index:12;
+  transform:translateX(-50%);
+  padding:9px 20px;
+  border-radius:999px;
+  border:1px solid rgba(248,242,231,.3);
+  background:rgba(4,10,15,.5);
+  backdrop-filter:blur(6px);
+  font-size:11px;letter-spacing:.24em;
+  color:var(--cream);
+  opacity:0;pointer-events:none;
+  transition:opacity .4s,background .3s,color .3s;
+}
+.stage.ended .short-again{opacity:1;pointer-events:auto}
+.short-again:hover{background:var(--sun);color:#1a1207;border-color:var(--sun)}
+
+.short-hint{
+  margin-top:clamp(16px,2.4vw,22px);
+  text-align:center;
+  font-size:11px;letter-spacing:.2em;
+  color:rgba(248,242,231,.35);
+}
+
+@media (max-width:560px){
+  .stage{width:min(86vw, calc(64vh * 0.5625));border-radius:14px}
+  .cap{bottom:14%}
+  .cap p{font-size:clamp(15px, 2.35vh, 19px)}
+  .cap .title{font-size:clamp(28px, 5.6vh, 44px)}
+}
+
+
+
